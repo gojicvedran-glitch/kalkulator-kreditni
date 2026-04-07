@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MF Kalkulator">
+<title>Kreditni Kalkulator – Mikrofin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+--navy:#1a3160; --navy-dk:#0f1e3d; --navy-md:#243a6e;
+--blue:#2d5be3; --green:#1a9e6e;
+--gold:#e8b84b; --gold-lt:#f5d080;
+--bg:#f0f2f8; --bg2:#e6eaf5; --card:#fff;
+--border:#d4daea; --border2:#c2cce0;
+--txt:#0f1e3d; --txt2:#3a4e7a; --txt3:#6b7fa8;
+--sh:0 2px 16px rgba(26,49,96,.09);
+--sh2:0 4px 28px rgba(26,49,96,.13);
+--r:16px; --rsm:11px;
+--safe-top: env(safe-area-inset-top);
+--safe-bot: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:16px;-webkit-text-size-adjust:100%;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;padding-top:var(--safe-top);}
+
+/* HEADER */
+.hd{background:linear-gradient(135deg,var(--navy-dk) 0%,var(--navy) 55%,var(--navy-md) 100%);padding:16px 16px 18px;position:relative;overflow:hidden;}
+.hd-in{display:flex;align-items:center;gap:14px;position:relative;z-index:2;}
+.logo{background:#fff;border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 12px rgba(0,0,0,.2);}
+.logo-mf{font-weight:800;font-size:19px;color:var(--navy);letter-spacing:-1px;font-style:italic;}
+.logo-txt b{font-size:12px;font-weight:800;color:var(--navy);display:block;}
+.logo-txt small{font-size:9px;color:var(--txt3);font-weight:500;}
+.hd-txt h1{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.2px;}
+.hd-txt p{font-size:12px;color:rgba(255,255,255,.6);}
+
+/* VALUTA BAR */
+.cur-bar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(26,49,96,.07);}
+.cur-toggle{display:flex;background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+.cur-toggle button{padding:8px 22px;border:none;background:transparent;font-size:14px;font-weight:700;color:var(--txt3);cursor:pointer;}
+.cur-toggle button.active{background:var(--navy);color:#fff;border-radius:8px;}
+.rate-pill{font-size:12px;color:var(--txt3);font-weight:500;}
+
+/* MAIN */
+.main{padding:16px 14px calc(32px + var(--safe-bot));}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1.5px solid var(--border);margin-bottom:14px;overflow:hidden;}
+.card-hd{background:linear-gradient(90deg,var(--navy) 0%,var(--navy-md) 100%);padding:12px 16px;display:flex;align-items:center;gap:9px;}
+.card-hd h2{color:#fff;font-size:14px;font-weight:700;}
+.card-body{padding:16px;}
+
+/* TABS */
+.cat-scroll{overflow-x:auto;margin:-2px -16px 12px;padding:2px 16px;}
+.cat-tabs{display:flex;gap:7px;width:max-content;}
+.cat-tab{padding:7px 15px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--txt2);cursor:pointer;white-space:nowrap;}
+.cat-tab.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+.prod-select{width:100%;padding:13px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:15px;background:#fff;appearance:none;}
+.slbl{font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+.slbl::before{content:'';width:3px;height:12px;background:var(--gold);border-radius:2px;}
+
+/* RESULT CARD */
+.res-card{background:linear-gradient(135deg,var(--navy-dk) 0%,var(--navy) 100%);border-radius:var(--r);padding:20px 16px;box-shadow:var(--sh2);margin-bottom:14px;position:relative;overflow:hidden;color:#fff;}
+.res-lbl{font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:4px;}
+.res-main{display:flex;align-items:baseline;gap:7px;margin-bottom:3px;}
+.res-amt{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:600;}
+.res-cur{font-size:16px;font-weight:700;color:var(--gold-lt);}
+.eks-pill{display:inline-block;background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:5px;border:1px solid rgba(255,255,255,0.2);}
+
+/* INPUT FIELDS */
+.field label{display:block;font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:8px;}
+.iw{position:relative;display:flex;align-items:center;}
+.iw input{width:100%;padding:14px;border:1.5px solid var(--border);border-radius:var(--rsm);font-family:'JetBrains Mono',monospace;font-size:17px;background:var(--bg);outline:none;}
+.iw input:focus{border-color:var(--blue);background:#fff;}
+.isuf{position:absolute;right:14px;font-size:13px;font-weight:700;color:var(--txt3);}
+
+/* BUTTONS */
+.btn-ponuda{width:100%;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-lt) 100%);border:none;border-radius:var(--rsm);padding:16px;font-size:16px;font-weight:700;color:var(--navy-dk);cursor:pointer;box-shadow:0 4px 18px rgba(232,184,75,0.35);margin-top:14px;}
+
+/* MODAL & EXPORT */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:none;align-items:flex-end;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding-bottom:var(--safe-bot);}
+.m-hd{background:var(--navy-dk);padding:16px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.m-body{padding:18px 16px;}
+
+/* CONTACT */
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.c-item{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--navy);font-size:13px;font-weight:600;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);}
+
+/* UTILS */
+.error-border{border-color: #e53935 !important; background: #fff5f5 !important;}
+</style>
+</head>
+<body>
+
+<div class="hd">
+<div class="hd-in">
+<div class="logo">
+<span class="logo-mf">MF</span>
+<div class="logo-txt"><b>MIKROFIN</b><small>Banja Luka</small></div>
+</div>
+<div class="hd-txt">
+<h1>Kreditni kalkulator</h1>
+<p>Ekspozitura Derventa</p>
+</div>
+</div>
+</div>
+
+<div class="cur-bar">
+<div class="cur-toggle">
+<button class="active" id="btn-km" onclick="setCur('KM')">KM</button>
+<button id="btn-eur" onclick="setCur('EUR')">EUR</button>
+</div>
+<span class="rate-pill">1 € = 1,946 KM</span>
+</div>
+
+<div class="main">
+<div class="card">
+<div class="card-hd"><h2>🏦 Kreditni proizvod</h2></div>
+<div class="card-body">
+<div class="slbl">Kategorija</div>
+<div class="cat-scroll">
+<div class="cat-tabs" id="tabs-container"></div>
+</div>
+<select class="prod-select" id="prod-sel" onchange="onProdChange()"></select>
+</div>
+</div>
+
+<div class="res-card">
+<div class="res-lbl">Miesečna rata</div>
+<div class="res-main">
+<span class="res-amt" id="r-rata">0,00</span>
+<span class="res-cur" id="r-cur">KM</span>
+</div>
+<div id="r-eks" class="eks-pill">EKS: 0,00%</div>
+<div style="margin-top:15px; font-size:12px; opacity:0.7;" id="r-detalji">Iznos: 0 KM | Rok: 0 mj.</div>
+</div>
+
+<div class="card">
+<div class="card-body">
+<div class="field">
+<label>Iznos kredita</label>
+<div class="iw">
+<input type="number" id="iznos" value="5000" oninput="calc()">
+<span class="isuf" id="suf-iznos">KM</span>
+</div>
+</div>
+<div style="height:15px;"></div>
+<div class="field">
+<label>Rok otplate (mjeseci)</label>
+<div class="iw">
+<input type="number" id="rok" value="36" oninput="calc()">
+<span class="isuf">mj.</span>
+</div>
+</div>
+<div style="height:15px;"></div>
+<div class="field">
+<label>NKS (godišnja %)</label>
+<div class="iw">
+<input type="number" id="kamata" step="0.01" value="12" oninput="calc()">
+<span class="isuf">%</span>
+</div>
+</div>
+</div>
+</div>
+
+<button class="btn-ponuda" onclick="alert('Ponuda generisana! (Uskoro PDF)')">📄 Generiši ponudu</button>
+
+<div style="margin-top:20px;" class="c-grid">
+<a class="c-item" href="tel:+38766298450">📞 066 298 450</a>
+<a class="c-item" href="mailto:vgojic@mikrofin.com">✉️ E-mail</a>
+</div>
+</div>
+
+<script>
+const KURS = 1.946;
+const PROIZVODI = [
+{cat:'STANOVNIŠTVO',name:'Penzioneri (do 5.000 KM)',imin:100,imax:5000,nks:20.49,prov:0,rokMax:60},
+{cat:'STANOVNIŠTVO',name:'Keško (5.001 – 10.000 KM)',imin:5001,imax:10000,nks:22.49,prov:0,rokMax:60},
+{cat:'TOTO CASH',name:'Toto cash (401 – 1.500 KM)',imin:401,imax:1500,nks:14.4,prov:0,rokMax:12, m_stopa: 1.2},
+{cat:'POLJOPRIVREDA',name:'MKR Poljoprivreda (5k-15k)',imin:5001,imax:15000,nks:17,prov:1.5,rokMax:60},
+{cat:'IRB',name:'Mladi bračni parovi',imin:10000,imax:50000,nks:3.0,prov:0.5,rokMax:300}
+];
+
+let cur = 'KM';
+let activeCat = 'SVI';
+
+function setCur(c) {
+cur = c;
+document.getElementById('btn-km').classList.toggle('active', c === 'KM');
+document.getElementById('btn-eur').classList.toggle('active', c === 'EUR');
+document.getElementById('suf-iznos').textContent = c;
+document.getElementById('r-cur').textContent = c;
+calc();
+}
+
+function initTabs() {
+const cats = ['SVI', ...new Set(PROIZVODI.map(p => p.cat))];
+const container = document.getElementById('tabs-container');
+container.innerHTML = cats.map(c => `<button class="cat-tab ${c==='SVI'?'active':''}" onclick="filterCat('${c}', this)">${c}</button>`).join('');
+buildSelect('SVI');
+}
+
+function filterCat(cat, btn) {
+document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+buildSelect(cat);
+}
+
+function buildSelect(cat) {
+const sel = document.getElementById('prod-sel');
+const filtered = cat === 'SVI' ? PROIZVODI : PROIZVODI.filter(p => p.cat === cat);
+sel.innerHTML = '<option value="">— Izaberi proizvod —</option>' +
+filtered.map((p, i) => `<option value="${PROIZVODI.indexOf(p)}">${p.name}</option>`).join('');
+}
+
+function onProdChange() {
+const p = PROIZVODI[document.getElementById('prod-sel').value];
+if(!p) return;
+document.getElementById('iznos').value = p.imin;
+document.getElementById('rok').value = p.rokMax;
+document.getElementById('kamata').value = p.nks;
+calc();
+}
+
+function calc() {
+const iznos = parseFloat(document.getElementById('iznos').value) || 0;
+const rok = parseInt(document.getElementById('rok').value) || 1;
+const nks = parseFloat(document.getElementById('kamata').value) || 0;
+
+// Provjera granica
+const selIdx = document.getElementById('prod-sel').value;
+if(selIdx !== "") {
+const p = PROIZVODI[selIdx];
+document.getElementById('iznos').classList.toggle('error-border', iznos < p.imin || iznos > p.imax);
+}
+
+// Rata (Anuitet)
+let rata = 0;
+const r = (nks / 100) / 12;
+if(nks > 0) {
+rata = iznos * r * Math.pow(1+r, rok) / (Math.pow(1+r, rok) - 1);
+} else {
+rata = iznos / rok;
+}
+
+// Okvirni EKS (Uključuje proviziju ako postoji u proizvodu)
+const p = PROIZVODI[selIdx] || {prov: 0};
+const trosakObrade = iznos * (p.prov / 100);
+const ukupnoPlaceno = (rata * rok) + trosakObrade;
+const ukupnaKamataITrosak = ukupnoPlaceno - iznos;
+const eks = ((ukupnaKamataITrosak / iznos) / (rok / 12)) * 100;
+
+document.getElementById('r-rata').textContent = rata.toLocaleString('bs-BA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+document.getElementById('r-eks').textContent = `EKS: ${eks > 0 ? eks.toFixed(2) : '0.00'}%`;
+document.getElementById('r-detalji').textContent = `Iznos: ${iznos.toLocaleString()} ${cur} | Rok: ${rok} mj.`;
+}
+
+window.onload = initTabs;
+</script>
+</body>
+</html>
